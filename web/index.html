@@ -9,7 +9,63 @@
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-<div class="app">
+<section id="gate" class="gate" aria-label="Welcome and Sign In">
+  <header class="gate-nav">
+    <div class="brand"><span class="mark" aria-hidden="true">₹</span>PolicyPaisa</div>
+    <div class="spacer"></div>
+    <button class="btn small" id="gate-go-login-top">Employee Sign In</button>
+    <button class="btn primary small" id="gate-guest-top">Sign in as Guest (Judges)</button>
+    <button id="gate-theme" class="iconbtn" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+  </header>
+
+  <div id="gate-landing" class="gate-main">
+    <div class="gate-hero">
+      <div class="eyebrow"><span class="pulse-dot"></span>Guarded RAG · Cost-Aware HR Intelligence</div>
+      <h1>Reimbursement answers that cost <span class="hl-word">paise</span>, not rupees.</h1>
+      <p class="hero-sub">Instant policy Q&amp;A with deterministic rule verification, fact-guarded semantic caching, claim &amp; receipt submission, HR approval workflows, and live ₹ AI cost telemetry.</p>
+      <div class="row hero-cta">
+        <button class="btn primary btn-lg" id="gate-guest-hero">Sign in as Guest (For Judges) →</button>
+        <button class="btn btn-lg" id="gate-go-login">Employee Sign In</button>
+      </div>
+      <div class="gate-cards">
+        <div class="panel">
+          <h3>⚖️ Zero-Hallucination Math</h3>
+          <p class="muted" style="margin:0;font-size:13.5px">Deterministic rules compute eligible payout vs excess and enforce §clause citations on every answer.</p>
+        </div>
+        <div class="panel">
+          <h3>🛡️ Fact-Guarded Cache</h3>
+          <p class="muted" style="margin:0;font-size:13.5px">Keys on topic, grade, city type, amount, and policy version — 0 wrong reuses on look-alike queries.</p>
+        </div>
+        <div class="panel">
+          <h3>🧾 Receipts &amp; HR Portal</h3>
+          <p class="muted" style="margin:0;font-size:13.5px">Estimate claims, upload required receipts, approve/reject in HR Portal, and reverse mistakes via PRs.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="gate-login" class="gate-main hide">
+    <div class="panel gate-login-card">
+      <button class="btn small" id="gate-back" style="margin-bottom:12px">← Back to overview</button>
+      <h2 style="font:700 26px var(--serif);margin:0 0 4px">Employee Sign In</h2>
+      <p class="muted" style="margin:0 0 14px;font-size:13.5px">Sign in with your employee credentials to pre-fill claim &amp; receipt submissions, or enter immediately as a guest judge.</p>
+      <div id="emp-login-err"></div>
+      <form id="emp-login-form">
+        <div class="field"><label for="emp-lu">Username or company email</label><input id="emp-lu" value="employee" autocomplete="username" required></div>
+        <div class="row2">
+          <div class="field"><label for="emp-lname">Your name (optional)</label><input id="emp-lname" placeholder="e.g. Priya Nair"></div>
+          <div class="field"><label for="emp-lemail">Email for alerts (optional)</label><input id="emp-lemail" type="email" placeholder="priya@company.com"></div>
+        </div>
+        <div class="field"><label for="emp-lp">Password</label><input id="emp-lp" type="password" autocomplete="current-password" placeholder="Default: policypaisa-emp" required></div>
+        <button class="btn primary" type="submit" style="width:100%;justify-content:center">Sign In as Employee</button>
+      </form>
+      <div class="gate-divider"><span>For Judges &amp; Reviewers</span></div>
+      <button class="btn" id="gate-guest-login" style="width:100%;justify-content:center;border-color:var(--teal);color:var(--teal)">Sign in as Guest (No Password Required) →</button>
+    </div>
+  </div>
+</section>
+
+<div class="app hide">
   <header class="top">
     <div class="brand"><span class="mark" aria-hidden="true">₹</span>PolicyPaisa</div>
     <nav class="tabs" role="tablist" aria-label="Sections">
@@ -26,6 +82,8 @@
     <label class="sr" for="ver">Policy version</label>
     <select id="ver" class="sel hide-sm" title="Policy version used to answer"></select>
     <span id="modepill" class="pill hide-sm"></span>
+    <span id="userpill" class="pill hide-sm" title="Signed-in session"></span>
+    <button id="emp-logout" class="btn small" title="Sign out to login page">Sign out</button>
     <button id="sidetoggle" class="iconbtn" aria-label="Show under-the-hood panel" title="Under the hood">⚙</button>
     <button id="themebtn" class="iconbtn" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
   </header>

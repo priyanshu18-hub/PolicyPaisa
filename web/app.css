@@ -249,6 +249,20 @@ svg text{fill:var(--muted);font:11.5px var(--sans)}
 .receipt-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:12px;background:var(--teal-soft);color:var(--teal);border:1px solid transparent;font-weight:600}
 .receipt-chip:hover{border-color:var(--teal)}
 
+/* landing & employee login gate */
+.gate{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(circle at 12% 10%,var(--accent-soft),transparent 42%),radial-gradient(circle at 88% 18%,var(--teal-soft),transparent 44%),var(--bg)}
+.gate-nav{display:flex;align-items:center;gap:10px;padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.gate-nav .spacer{flex:1}
+.gate-main{flex:1;display:grid;place-items:center;padding:32px 20px 52px}
+.gate-hero{max-width:960px;width:100%}
+.gate-hero h1{font:700 clamp(32px,4.5vw,52px)/1.08 var(--serif);margin:0 0 14px;letter-spacing:-.025em;max-width:18ch}
+.gate-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.gate-cards h3{margin:0 0 6px;font-size:15.5px}
+.gate-login-card{max-width:460px;width:100%;padding:22px 24px}
+.gate-divider{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.gate-divider::before,.gate-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+@media (max-width:860px){.gate-cards{grid-template-columns:1fr}.gate-nav{flex-wrap:wrap;padding:10px 14px}}
+
 /* ---------- home landing, movable animations, USP & comparison */
 .home-page{scroll-behavior:smooth;position:relative}
 .home-progress{position:sticky;top:0;left:0;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--accent),var(--teal));z-index:20;pointer-events:none}

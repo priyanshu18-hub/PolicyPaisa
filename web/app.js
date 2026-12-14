@@ -20,6 +20,7 @@ const api = async (path, body, method) => {
   const headers = {};
   if (S.hrToken) headers["X-HR-Token"] = S.hrToken;
   if (S.adminToken) headers["X-Admin-Token"] = S.adminToken;
+  if (S.empToken) headers["X-Employee-Token"] = S.empToken;
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const r = await fetch("/api/" + path, body !== undefined ? { method: method || "POST", headers, body: JSON.stringify(body) } : { headers });
   let d = null; try { d = await r.json(); } catch {}
@@ -41,12 +42,83 @@ const S = { sid: Math.random().toString(36).slice(2) + Date.now().toString(36), 
   hrTab: "approvals", hrFilter: "all", hrQuery: "", hrData: null, hrSelectedId: null,
   hrToken: (() => { try { return sessionStorage.getItem("pp-hr-tok") || ""; } catch { return ""; } })(),
   adminToken: (() => { try { return sessionStorage.getItem("pp-adm-tok") || ""; } catch { return ""; } })(),
+  empToken: (() => { try { return sessionStorage.getItem("pp-emp-tok") || ""; } catch { return ""; } })(),
+  empUser: (() => { try { return JSON.parse(sessionStorage.getItem("pp-emp-user") || "null"); } catch { return null; } })(),
   lastCalc: null };
 
 /* ---------------------------------------------------------------- theme + tabs */
 function setTheme(t) { document.documentElement.dataset.theme = t; store.set("pp-theme", t); }
 setTheme(store.get("pp-theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
-$("#themebtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+const toggleTheme = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+$("#themebtn").onclick = toggleTheme;
+if ($("#gate-theme")) $("#gate-theme").onclick = toggleTheme;
+
+function showGateView(which) {
+  $("#gate-landing").classList.toggle("hide", which !== "landing");
+  $("#gate-login").classList.toggle("hide", which !== "login");
+}
+
+function applyAuthGate() {
+  const signedIn = Boolean(S.empToken);
+  $("#gate").classList.toggle("hide", signedIn);
+  $(".app").classList.toggle("hide", !signedIn);
+  if (signedIn && $("#userpill")) {
+    const u = S.empUser || {};
+    const label = u.role === "guest" ? "Guest (Judge)" : (u.name || u.user || "Employee");
+    $("#userpill").innerHTML = `<span class="dot"></span>${esc(label)}`;
+    $("#userpill").className = "pill hide-sm " + (u.role === "guest" ? "mock" : "live");
+  }
+}
+
+function saveEmpSession(res) {
+  S.empToken = res.token;
+  S.empUser = { user: res.user, role: res.role, name: res.name, email: res.email };
+  try {
+    sessionStorage.setItem("pp-emp-tok", res.token);
+    sessionStorage.setItem("pp-emp-user", JSON.stringify(S.empUser));
+  } catch {}
+  applyAuthGate();
+  tab("home");
+}
+
+async function signInAsGuest() {
+  try {
+    const res = await api("employee/guest", {});
+    saveEmpSession(res);
+    toast("Signed in as Guest (Judge)");
+  } catch (e) { toast(e.message, 4000); }
+}
+
+if ($("#gate-go-login")) $("#gate-go-login").onclick = () => showGateView("login");
+if ($("#gate-go-login-top")) $("#gate-go-login-top").onclick = () => showGateView("login");
+if ($("#gate-back")) $("#gate-back").onclick = () => showGateView("landing");
+if ($("#gate-guest-top")) $("#gate-guest-top").onclick = signInAsGuest;
+if ($("#gate-guest-hero")) $("#gate-guest-hero").onclick = signInAsGuest;
+if ($("#gate-guest-login")) $("#gate-guest-login").onclick = signInAsGuest;
+if ($("#emp-login-form")) $("#emp-login-form").onsubmit = async e => {
+  e.preventDefault();
+  $("#emp-login-err").innerHTML = "";
+  try {
+    const res = await api("employee/login", {
+      username: $("#emp-lu").value,
+      password: $("#emp-lp").value,
+      name: $("#emp-lname").value,
+      email: $("#emp-lemail").value,
+    });
+    saveEmpSession(res);
+    toast(`Signed in as ${res.name || res.user}`);
+  } catch (err) {
+    $("#emp-login-err").innerHTML = `<div class="banner">${esc(err.message)}</div>`;
+  }
+};
+if ($("#emp-logout")) $("#emp-logout").onclick = async () => {
+  await api("employee/logout", {}).catch(() => {});
+  S.empToken = ""; S.empUser = null;
+  try { sessionStorage.removeItem("pp-emp-tok"); sessionStorage.removeItem("pp-emp-user"); } catch {}
+  showGateView("landing");
+  applyAuthGate();
+  toast("Signed out");
+};
 function tab(name) {
   $$("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
   $$(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + name));
@@ -568,8 +640,8 @@ function openClaimModal(def = {}) {
   m.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="cmh"><h3 id="cmh">Submit Claim for HR Approval</h3>
     <p class="muted" style="margin:0 0 12px">Claims above ₹10,000 (§7.3) or late exceptions (§7.1) are routed to HR / Department Head.</p>
     <div class="row2">
-      <div class="field"><label for="cm-emp">Employee name</label><input id="cm-emp" value="${esc(def.employee || "Employee")}"></div>
-      <div class="field"><label for="cm-email">Employee email (for status alerts)</label><input id="cm-email" type="email" value="${esc(def.employee_email || "")}" placeholder="name@company.com"></div>
+      <div class="field"><label for="cm-emp">Employee name</label><input id="cm-emp" value="${esc(def.employee || (S.empUser && S.empUser.name) || "Employee")}"></div>
+      <div class="field"><label for="cm-email">Employee email (for status alerts)</label><input id="cm-email" type="email" value="${esc(def.employee_email || (S.empUser && S.empUser.email) || "")}" placeholder="name@company.com"></div>
     </div>
     <div class="row2">
       <div class="field"><label for="cm-grade">Grade</label><select id="cm-grade"><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></div>
@@ -1849,6 +1921,16 @@ $$("[data-go]").forEach(b => b.onclick = () => { tab(b.dataset.go); if (b.datase
 $$("[data-home-q]").forEach(b => b.onclick = () => { tab("chat"); send(b.dataset.homeQ); });
 
 (async () => {
+  if (S.empToken) {
+    try {
+      const a = await api("employee/auth");
+      if (!a.authenticated) {
+        S.empToken = ""; S.empUser = null;
+        try { sessionStorage.removeItem("pp-emp-tok"); sessionStorage.removeItem("pp-emp-user"); } catch {}
+      }
+    } catch {}
+  }
+  applyAuthGate();
   renderEmpty(); renderState(null);
   tab("home");
   initHomeAnimations();

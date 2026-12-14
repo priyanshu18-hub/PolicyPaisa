@@ -48,7 +48,7 @@ class Engine:
         self.lock = threading.RLock()
         self.embedder = get_embedder()
         self.cache = GuardedCache(self.embedder)
-        self.bots, self.sessions, self.feedback, self.hr_tokens, self.admin_tokens = {}, {}, [], {}, {}
+        self.bots, self.sessions, self.feedback, self.hr_tokens, self.admin_tokens, self.emp_tokens = {}, {}, [], {}, {}, {}
 
     def bot(self, flags, version):
         key = (tuple(getattr(flags, k) for k in FLAG_KEYS), version)
@@ -147,6 +147,12 @@ class DecisionIn(BaseModel):
 class LoginIn(BaseModel):
     username: str
     password: str
+
+class EmployeeLoginIn(BaseModel):
+    username: str
+    password: str
+    name: Optional[str] = ""
+    email: Optional[str] = ""
 
 class ClaimPRIn(BaseModel):
     claim_id: str
@@ -248,6 +254,62 @@ def api_admin_logout(x_admin_token: Optional[str] = Header(default=None)):
     if x_admin_token:
         with E.lock:
             E.admin_tokens.pop(x_admin_token, None)
+    return {"ok": True}
+
+
+@app.get("/api/employee/auth")
+def api_employee_auth(x_employee_token: Optional[str] = Header(default=None)):
+    if x_employee_token:
+        with E.lock:
+            info = E.emp_tokens.get(x_employee_token)
+            if info and info["exp"] >= time.time():
+                return {
+                    "authenticated": True,
+                    "user": info["user"],
+                    "role": info["role"],
+                    "name": info["name"],
+                    "email": info["email"],
+                    "hint_user": config.EMP_USER,
+                }
+            if info:
+                E.emp_tokens.pop(x_employee_token, None)
+    return {"authenticated": False, "user": None, "role": None, "name": "", "email": "", "hint_user": config.EMP_USER}
+
+
+@app.post("/api/employee/login")
+def api_employee_login(body: EmployeeLoginIn):
+    uname = body.username.strip()
+    u_ok = hmac.compare_digest(uname, config.EMP_USER) or ("@" in uname and len(uname) >= 5)
+    p_ok = hmac.compare_digest(body.password, config.EMP_PASSWORD)
+    if not (u_ok and p_ok):
+        raise HTTPException(401, "Invalid employee username/email or password.")
+    tok = secrets.token_urlsafe(32)
+    name = (body.name or "").strip()[:80] or (uname.split("@")[0].replace(".", " ").title() if "@" in uname else "Employee")
+    email = (body.email or "").strip()[:120] or (uname if "@" in uname else "")
+    with E.lock:
+        E.emp_tokens[tok] = {"user": uname, "role": "employee", "name": name, "email": email, "exp": time.time() + 12 * 3600}
+    return {"token": tok, "user": uname, "role": "employee", "name": name, "email": email}
+
+
+@app.post("/api/employee/guest")
+def api_employee_guest():
+    tok = secrets.token_urlsafe(32)
+    with E.lock:
+        E.emp_tokens[tok] = {
+            "user": "guest",
+            "role": "guest",
+            "name": "Guest Judge",
+            "email": "guest.judge@policypaisa.demo",
+            "exp": time.time() + 12 * 3600,
+        }
+    return {"token": tok, "user": "guest", "role": "guest", "name": "Guest Judge", "email": "guest.judge@policypaisa.demo"}
+
+
+@app.post("/api/employee/logout")
+def api_employee_logout(x_employee_token: Optional[str] = Header(default=None)):
+    if x_employee_token:
+        with E.lock:
+            E.emp_tokens.pop(x_employee_token, None)
     return {"ok": True}
 
 
