@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PolicyPaisa — reimbursement answers that cost paise</title>
+<meta name="description" content="Cost-efficient RAG assistant for employee reimbursement policy questions.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f2a33a'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='700' text-anchor='middle' font-family='sans-serif' fill='%233b2200'%3E₹%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true">₹</span>PolicyPaisa</div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" data-tab="home" aria-selected="true">Home</button>
+      <button role="tab" data-tab="chat" aria-selected="false">Assistant</button>
+      <button role="tab" data-tab="calc" aria-selected="false">Calculator</button>
+      <button role="tab" data-tab="hr" aria-selected="false">HR Portal</button>
+      <button role="tab" data-tab="cache" aria-selected="false">Cache Lab</button>
+      <button role="tab" data-tab="analytics" aria-selected="false">Analytics</button>
+      <button role="tab" data-tab="policy" aria-selected="false">Policy</button>
+      <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
+    </nav>
+    <div class="spacer"></div>
+    <label class="sr" for="ver">Policy version</label>
+    <select id="ver" class="sel hide-sm" title="Policy version used to answer"></select>
+    <span id="modepill" class="pill hide-sm"></span>
+    <button id="sidetoggle" class="iconbtn" aria-label="Show under-the-hood panel" title="Under the hood">⚙</button>
+    <button id="themebtn" class="iconbtn" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+  </header>
+
+  <main>
+    <!-- ================= HOME ================= -->
+    <section id="v-home" class="view on" aria-label="Home"><div class="page home-page">
+      <div class="home-progress" id="home-progress" aria-hidden="true"></div>
+      <div class="wrap home-wrap">
+      <!-- Animated Hero Split -->
+      <div class="home-hero" id="home-hero">
+        <div class="home-ambient" aria-hidden="true">
+          <span class="orb orb-1"></span>
+          <span class="orb orb-2"></span>
+          <span class="grid-mesh"></span>
+        </div>
+        <div class="hero-copy" data-reveal>
+          <div class="eyebrow"><span class="pulse-dot"></span>Guarded RAG · Cost-Aware HR Intelligence</div>
+          <h1>Reimbursement answers that cost <span class="hl-word">paise</span>, not rupees.</h1>
+          <p class="hero-sub">Inspired by modern HR platforms like Keka for effortless self-service—upgraded with a deterministic rule engine, fact-guarded semantic cache, and live ₹ AI cost telemetry.</p>
+          <div class="row hero-cta">
+            <button class="btn primary btn-lg magnetic" data-go="chat">Try AI Assistant →</button>
+            <button class="btn btn-lg magnetic" data-go="calc">Claim Calculator (₹)</button>
+            <button class="btn btn-lg" data-go="cache">Test Cache Safety</button>
+          </div>
+          <div class="hero-stats">
+            <div class="hstat">
+              <strong class="count-num" data-count="0" data-suffix="">0</strong>
+              <span>Wrong cache reuses on look-alike queries</span>
+            </div>
+            <div class="hstat">
+              <strong class="count-num" data-count="5" data-suffix="">5</strong>
+              <span>Toggleable cost &amp; safety optimisations</span>
+            </div>
+            <div class="hstat">
+              <strong>₹0</strong>
+              <span>LLM spend for rules, math &amp; clarifications</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated Live Pipeline Visualizer + Floating Movable Badges -->
+        <div class="hero-demo" id="hero-demo" data-reveal style="--d:120ms">
+          <div class="float-badge fb-1" data-depth="18" aria-hidden="true"><span>🛡️</span><div><b>0 / 16 Traps</b><small>GuardedCache safe</small></div></div>
+          <div class="float-badge fb-2" data-depth="-14" aria-hidden="true"><span>⚡</span><div><b>₹0 Rule Math</b><small>Instant verification</small></div></div>
+          <div class="demo-card" id="hero-tilt">
+            <div class="demo-head">
+              <div class="demo-title"><span class="pulse-dot teal"></span>Live Pipeline Trace</div>
+              <div class="demo-tabs" role="tablist" aria-label="Pipeline scenarios">
+                <button type="button" class="dtab on" data-demo-idx="0">Rule + Small</button>
+                <button type="button" class="dtab" data-demo-idx="1">Guarded Cache</button>
+                <button type="button" class="dtab" data-demo-idx="2">Guard Blocked</button>
+              </div>
+            </div>
+            <div class="demo-q" id="demo-q">“My cab ride in Mumbai was ₹1,450 for Grade B. Covered?”</div>
+            <div class="demo-steps" id="demo-steps"></div>
+            <div class="demo-foot">
+              <div class="demo-answer" id="demo-answer"></div>
+              <div class="demo-metrics" id="demo-metrics"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Continuous Moving Marquee Strip (Keka-style live capability ticker) -->
+      <div class="marquee-wrap" aria-label="Covered policy modules and optimisations">
+        <div class="marquee-track">
+          <div class="marquee-group">
+            <span class="m-pill">🍽️ Meals Limit §2.1</span>
+            <span class="m-pill">🚕 Metro &amp; Non-Metro Cab §3.1–3.2</span>
+            <span class="m-pill">🏨 Hotel Stay Caps §4.1–4.2</span>
+            <span class="m-pill">📱 Mobile &amp; Wi-Fi §5.1</span>
+            <span class="m-pill">✈️ Air Travel Rules §6.1</span>
+            <span class="m-pill">🛡️ Fact-Guarded Cache</span>
+            <span class="m-pill">⚖️ Zero-Hallucination Verifier</span>
+            <span class="m-pill">🔁 Mistake-Reversal PRs</span>
+            <span class="m-pill">📊 Live ₹ Cost Ledger</span>
+          </div>
+          <div class="marquee-group" aria-hidden="true">
+            <span class="m-pill">🍽️ Meals Limit §2.1</span>
+            <span class="m-pill">🚕 Metro &amp; Non-Metro Cab §3.1–3.2</span>
+            <span class="m-pill">🏨 Hotel Stay Caps §4.1–4.2</span>
+            <span class="m-pill">📱 Mobile &amp; Wi-Fi §5.1</span>
+            <span class="m-pill">✈️ Air Travel Rules §6.1</span>
+            <span class="m-pill">🛡️ Fact-Guarded Cache</span>
+            <span class="m-pill">⚖️ Zero-Hallucination Verifier</span>
+            <span class="m-pill">🔁 Mistake-Reversal PRs</span>
+            <span class="m-pill">📊 Live ₹ Cost Ledger</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Keka-Style Interactive Product Suite Showcase -->
+      <div class="home-sec" data-reveal>
+        <div class="sec-head">
+          <div>
+            <span class="sec-tag">Interactive Product Suite</span>
+            <h2>Everything employees &amp; HR need — interactive right here</h2>
+          </div>
+          <p class="muted">Switch modules below to test live PolicyPaisa interactions before opening the full workspace.</p>
+        </div>
+        <div class="suite-box panel">
+          <div class="suite-nav" id="suite-nav" role="tablist" aria-label="Interactive modules">
+            <button type="button" class="suite-tab on" data-suite="calc"><span>🧮</span><div><b>Instant Claim Calculator</b><small>Live ₹0 eligibility &amp; excess bar</small></div></button>
+            <button type="button" class="suite-tab" data-suite="cache"><span>🛡️</span><div><b>Guarded Cache Simulator</b><small>See why Grade A vs B never leaks</small></div></button>
+            <button type="button" class="suite-tab" data-suite="chat"><span>💬</span><div><b>Multi-Turn AI Assistant</b><small>Free slot memory + §clause links</small></div></button>
+            <button type="button" class="suite-tab" data-suite="hr"><span>🔁</span><div><b>HR Queue &amp; Appeal PRs</b><small>Approve claims &amp; reverse mistakes</small></div></button>
+            <button type="button" class="suite-tab" data-suite="cost"><span>📊</span><div><b>Live ₹ Cost Telemetry</b><small>Scale simulator vs Basic RAG</small></div></button>
+          </div>
+          <div class="suite-stage" id="suite-stage" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- How It Works Stepper -->
+      <div class="home-sec" data-reveal>
+        <div class="sec-head">
+          <div>
+            <span class="sec-tag">Architecture</span>
+            <h2>How every question stays accurate and ultra-cheap</h2>
+          </div>
+          <p class="muted">Watch the signal travel through all 5 stages — deterministic where numbers matter, frugal where an LLM helps.</p>
+        </div>
+        <div class="flow-rail-wrap">
+          <div class="flow-beam" aria-hidden="true"></div>
+          <div class="flow-rail" id="flow-rail">
+            <div class="flow-step active" style="--d:0ms"><div class="flow-n">01</div><b>Free State &amp; Clarify</b><span>Extracts topic, grade, city &amp; ₹ amount in &lt;1 ms with ₹0 LLM spend.</span></div>
+            <div class="flow-step" style="--d:80ms"><div class="flow-n">02</div><b>Fact-Guarded Cache</b><span>Matches exact grade, city, amount &amp; policy version before similarity reuse.</span></div>
+            <div class="flow-step" style="--d:160ms"><div class="flow-n">03</div><b>Hybrid Top-3 RRF</b><span>Combines BM25 + local semantic vectors, trimming 10 chunks down to 3.</span></div>
+            <div class="flow-step" style="--d:240ms"><div class="flow-n">04</div><b>Rule Math &amp; Router</b><span>Computes eligible vs excess in code and routes routine queries to the small tier.</span></div>
+            <div class="flow-step" style="--d:320ms"><div class="flow-n">05</div><b>Verifier &amp; ₹ Ledger</b><span>Blocks unverified numbers, cites §clauses, and logs ₹ cost vs Basic RAG.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USP Bento Grid -->
+      <div class="home-sec" data-reveal>
+        <div class="sec-head">
+          <div>
+            <span class="sec-tag">Unique Selling Points</span>
+            <h2>What makes PolicyPaisa fundamentally different</h2>
+          </div>
+          <p class="muted">Built to solve the two biggest failures of enterprise AI assistants: wrong rupee numbers and runaway token bills.</p>
+        </div>
+        <div class="usp-grid">
+          <article class="usp-card feat" style="--d:0ms">
+            <div class="usp-ico teal">🛡️</div>
+            <h3>Fact-Guarded Semantic Cache</h3>
+            <p>Standard vector caches only check if two questions <em>sound</em> alike—handing a Grade A limit to a Grade C employee. PolicyPaisa locks cache keys to <b>topic, grade, city type, amount &amp; policy version</b> first, achieving <b>0 wrong reuses</b> in look-alike safety tests (vs 10 wrong reuses for naive caches).</p>
+            <button class="usp-link" data-go="cache">Try the Cache Lab →</button>
+          </article>
+          <article class="usp-card" style="--d:70ms">
+            <div class="usp-ico amber">⚖️</div>
+            <h3>Zero-Hallucination Rule Verifier</h3>
+            <p>LLMs never guess rupee caps or do reimbursement math. Deterministic rules compute <b>eligible vs excess</b>, and our output verifier checks every number in the reply against verified facts and enforces a <b>§clause citation</b>.</p>
+            <button class="usp-link" data-go="chat">Inspect live verification →</button>
+          </article>
+          <article class="usp-card" style="--d:140ms">
+            <div class="usp-ico teal">📊</div>
+            <h3>Live Per-Turn ₹ Cost Ledger</h3>
+            <p>See exact LLM, context, retrieval, rerank, and infra costs in Rupees on every answer, dry-run side-by-side against a 10-chunk Basic RAG baseline—plus a 10k–100k monthly scale simulator.</p>
+            <button class="usp-link" data-go="analytics">Open Cost Analytics →</button>
+          </article>
+          <article class="usp-card" style="--d:210ms">
+            <div class="usp-ico amber">🧠</div>
+            <h3>₹0 Multi-Turn Slot Memory</h3>
+            <p>Follow-ups like <em>“What about non-metro?”</em> or <em>“Grade B”</em> are resolved locally in &lt;1 ms without calling a large model to rewrite history, and missing facts trigger instant 1-click reply chips.</p>
+          </article>
+          <article class="usp-card" style="--d:280ms">
+            <div class="usp-ico teal">🔍</div>
+            <h3>Local Hybrid Search (BM25 + Vectors)</h3>
+            <p>Runs <code>all-MiniLM-L6-v2</code> locally with disk-cached embeddings and BM25 Reciprocal Rank Fusion—zero per-query embedding API fee and exact clause-ID recall.</p>
+          </article>
+          <article class="usp-card" style="--d:350ms">
+            <div class="usp-ico amber">🔁</div>
+            <h3>Claim Calculator &amp; HR Appeal PRs</h3>
+            <p>Estimate payouts at ₹0 AI spend, submit claims above ₹10,000 to HR, reverse mistaken approvals via Git-style Pull Requests, and publish Policy v3 with instant cache invalidation.</p>
+            <button class="usp-link" data-go="hr">Open HR Portal →</button>
+          </article>
+        </div>
+      </div>
+
+      <!-- Comparison vs Similar Platforms -->
+      <div class="home-sec" data-reveal>
+        <div class="sec-head">
+          <div>
+            <span class="sec-tag">Head-to-Head Comparison</span>
+            <h2>How PolicyPaisa beats generic AI bots &amp; traditional HR portals</h2>
+          </div>
+          <p class="muted">Inspired by HR suites like Keka &amp; fintech platforms like Ramp/Brex for clean self-service—plus verifiable RAG economics.</p>
+        </div>
+        <div class="panel cmp-wrap">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th class="cmp-ours">PolicyPaisa</th>
+                <th>Generic AI / Basic RAG Bots</th>
+                <th>Traditional HR Suites (e.g. Keka-style Portals)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Rupee math &amp; limit accuracy</b><small>Handling Grade A/B/C &amp; Metro caps</small></td>
+                <td class="cmp-ours"><span class="badge-good">✓ Deterministic + Verified</span><small>Rule math + §clause &amp; number guard</small></td>
+                <td><span class="badge-warn">~ Prone to LLM drift</span><small>Model estimates numbers from chunks</small></td>
+                <td><span class="badge-mid">✓ Static forms only</span><small>No conversational explanation</small></td>
+              </tr>
+              <tr>
+                <td><b>Semantic cache safety</b><small>Look-alike questions across grades/cities</small></td>
+                <td class="cmp-ours"><span class="badge-good">✓ Fact &amp; version guarded</span><small>0 wrong reuses across 16 trap pairs</small></td>
+                <td><span class="badge-bad">✕ Similarity-only or none</span><small>Risks leaking Grade A limits to Grade C</small></td>
+                <td><span class="badge-bad">✕ Not applicable</span><small>No semantic Q&amp;A engine</small></td>
+              </tr>
+              <tr>
+                <td><b>AI cost transparency &amp; routing</b><small>Per-turn ₹ breakdown &amp; savings proof</small></td>
+                <td class="cmp-ours"><span class="badge-good">✓ Live ₹ ledger + 5 flags</span><small>Small/large router + baseline diff</small></td>
+                <td><span class="badge-bad">✕ Opaque flat spend</span><small>Top-10 chunks + full history every turn</small></td>
+                <td><span class="badge-mid">– No AI assistant</span><small>Manual policy PDF search</small></td>
+              </tr>
+              <tr>
+                <td><b>Multi-turn follow-up cost</b><small>e.g. “What about Mumbai?” or “Grade B”</small></td>
+                <td class="cmp-ours"><span class="badge-good">✓ ₹0 slot memory</span><small>Local state tracker + quick-reply chips</small></td>
+                <td><span class="badge-bad">✕ Extra LLM rewrite call</span><small>Adds latency and input tokens</small></td>
+                <td><span class="badge-bad">✕ Stateless keyword search</span><small>User re-types full query</small></td>
+              </tr>
+              <tr>
+                <td><b>Policy version rollouts (v1 → v2 → v3)</b><small>Preventing stale cached answers</small></td>
+                <td class="cmp-ours"><span class="badge-good">✓ Version-keyed + PR diffs</span><small>Auto-clears cache on v3 publish</small></td>
+                <td><span class="badge-warn">~ Manual re-indexing</span><small>Stale cache risks old limits</small></td>
+                <td><span class="badge-warn">~ Static PDF uploads</span><small>Hard to inspect clause diffs</small></td>
+              </tr>
+              <tr>
+                <td><b>End-to-end claim &amp; HR reversal flow</b><small>Calculator → Approval → Mistake Appeal</small></td>
+                <td class="cmp-ours"><span class="badge-good">✓ Integrated Calculator + PRs</span><small>Audit trail, undo mistake &amp; SMTP alerts</small></td>
+                <td><span class="badge-bad">✕ Chat-only dead end</span><small>No claim submission or HR queue</small></td>
+                <td><span class="badge-mid">✓ Approval queue</span><small>Usually lacks Git-style reversal PRs</small></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Explore Workspace -->
+      <div class="home-sec" data-reveal>
+        <h3 style="margin:0 0 8px">Explore workspace</h3>
+        <div class="cards" style="margin-top:8px">
+          <button class="card-btn" data-go="chat"><b>AI Assistant</b><span>Ask general questions or multi-turn reimbursement limits with clause citations.</span></button>
+          <button class="card-btn" data-go="calc"><b>Claim Calculator (₹)</b><span>Interactive sliders to estimate eligible reimbursement vs out-of-pocket spend.</span></button>
+          <button class="card-btn" data-go="hr"><b>HR Portal</b><span>Approve/reject claims above ₹10,000 and publish live policy v3 updates.</span></button>
+          <button class="card-btn" data-go="analytics"><b>Graphs &amp; Pie Charts</b><span>Visualise cost breakdown in ₹, savings curves, and monthly scale projections.</span></button>
+          <button class="card-btn" data-go="cache"><b>Cache Lab</b><span>Test how guarded semantic caching prevents wrong grade/city reuses.</span></button>
+          <button class="card-btn" data-go="policy"><b>Policy Library</b><span>Browse all v1, v2 &amp; v3 clauses, search limits, and inspect policy changes.</span></button>
+        </div>
+      </div>
+
+      <!-- Quick Questions -->
+      <div class="home-sec" data-reveal>
+        <h3 style="margin:0 0 8px">Quick questions to try</h3>
+        <div class="cards" style="margin-top:8px">
+          <button class="card-btn" data-home-q="Hi! What can you help me with?"><b>General greeting</b><span>"Hi! What can you help me with?"</span></button>
+          <button class="card-btn" data-home-q="What is the cab limit for Grade B in a metro city?"><b>Cab limit</b><span>"What is the cab limit for Grade B in a metro city?"</span></button>
+          <button class="card-btn" data-home-q="What is the hotel limit per night for Grade A in a non-metro city?"><b>Hotel stay</b><span>"What is the hotel limit per night for Grade A in a non-metro city?"</span></button>
+          <button class="card-btn" data-home-q="How many days do I have to submit a reimbursement claim?"><b>Claim deadline</b><span>"How many days do I have to submit a reimbursement claim?"</span></button>
+        </div>
+      </div>
+    </div></div></section>
+
+    <!-- ================= ASSISTANT ================= -->
+    <section id="v-chat" class="view" aria-label="Assistant">
+      <div class="chatcol">
+        <div id="thread" aria-live="polite" aria-relevant="additions"><div class="wrap" id="msgs"></div></div>
+        <div class="dock"><div class="wrap">
+          <div class="quick" id="quick" aria-label="Suggested replies"></div>
+          <form class="composer" id="form" autocomplete="off">
+            <label class="sr" for="input">Ask about a reimbursement</label>
+            <textarea id="input" rows="1" maxlength="1500" placeholder="Ask about a reimbursement…"></textarea>
+            <button class="send" id="sendbtn" aria-label="Send" type="submit">➤</button>
+          </form>
+          <div class="hint"><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line · <kbd>/</kbd> focus · <kbd>Ctrl</kbd>+<kbd>K</kbd> new chat</div>
+        </div></div>
+      </div>
+
+      <aside class="side" id="side" aria-label="Under the hood">
+        <h3>What I understood</h3>
+        <div class="stategrid" id="stategrid"></div>
+        <h3>How this answer was made</h3>
+        <ol class="timeline" id="timeline"><li class="free"><div class="dt muted">Ask a question and each step appears here, with its cost and time.</div></li></ol>
+        <h3>Cost of this answer</h3>
+        <div class="cost" id="costbox"><div class="muted" style="font-size:13.5px">No answer yet.</div></div>
+        <div id="sidecharts" style="margin-top:10px"></div>
+        <h3>Optimisations <span class="muted" style="text-transform:none;letter-spacing:0">(apply to next message)</span></h3>
+        <div id="toggles"></div>
+        <h3>This chat</h3>
+        <div class="row">
+          <button class="btn small" id="newchat">New chat</button>
+          <button class="btn small" id="exportbtn">Export</button>
+          <button class="btn small" id="hrbtn">Ask HR</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ================= CALCULATOR ================= -->
+    <section id="v-calc" class="view" aria-label="Claim Calculator"><div class="page"><div class="wrap">
+      <h2>Claim Calculator (₹)</h2>
+      <p class="lede">Slide or type your trip expenses to calculate your exact eligible payout vs out-of-pocket spend in Rupees under the active policy rules—instant and free ($0 / ₹0 model cost).</p>
+      <div class="grid g2">
+        <div class="panel">
+          <h3>Your trip &amp; profile</h3>
+          <div class="row2">
+            <div class="field"><label for="kc-grade">Employee Grade</label><select id="kc-grade"><option value="A">Grade A</option><option value="B" selected>Grade B</option><option value="C">Grade C</option></select></div>
+            <div class="field"><label for="kc-city">City Type</label><select id="kc-city"><option value="metro" selected>Metro city (Bengaluru, Mumbai, Delhi…)</option><option value="non-metro">Non-metro city</option></select></div>
+          </div>
+          <div class="field"><label for="kc-ver">Policy Version</label><select id="kc-ver"></select></div>
+          <div class="calc-row"><div class="row" style="justify-content:space-between"><label for="kc-meals">Meals (per day)</label><b id="kc-meals-v">₹800</b></div><input id="kc-meals" type="range" min="0" max="2500" step="50" value="800"></div>
+          <div class="calc-row"><div class="row" style="justify-content:space-between"><label for="kc-cab">Cab (per trip)</label><b id="kc-cab-v">₹1,100</b></div><input id="kc-cab" type="range" min="0" max="4000" step="50" value="1100"></div>
+          <div class="calc-row"><div class="row" style="justify-content:space-between"><label for="kc-hotel">Hotel (per night)</label><b id="kc-hotel-v">₹4,500</b></div><input id="kc-hotel" type="range" min="0" max="12000" step="100" value="4500"></div>
+          <div class="calc-row"><div class="row" style="justify-content:space-between"><label for="kc-mobile">Mobile &amp; internet (per month)</label><b id="kc-mobile-v">₹1,200</b></div><input id="kc-mobile" type="range" min="0" max="4000" step="50" value="1200"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn primary" id="kc-ask">Ask AI Assistant about this claim</button>
+            <button class="btn" id="kc-submit-hr">Submit to HR for Approval</button>
+            <button class="btn" id="kc-reset">Reset amounts</button>
+          </div>
+        </div>
+        <div id="kc-out"></div>
+      </div>
+    </div></div></section>
+
+    <!-- ================= HR PORTAL ================= -->
+    <section id="v-hr" class="view" aria-label="HR Portal"><div class="page"><div class="wrap">
+      <div class="row" style="justify-content:space-between;align-items:flex-end;gap:10px">
+        <div><h2>HR Portal</h2><p class="lede" style="margin-bottom:12px">Secure HR review: approve claims, reverse mistaken decisions via Pull Requests, publish Policy v3, and track email notifications.</p></div>
+        <div class="row" id="hr-authbar" style="display:none">
+          <div class="seg" role="group" aria-label="HR Section">
+            <button data-hrtab="approvals" aria-pressed="true">Approvals Queue</button>
+            <button data-hrtab="prs" aria-pressed="false">Pull Requests <span id="hr-pr-cnt"></span></button>
+            <button data-hrtab="policy" aria-pressed="false">Policy Editor (v3)</button>
+            <button data-hrtab="email" aria-pressed="false">Email &amp; Outbox</button>
+          </div>
+          <button class="btn small" id="hr-logout">Lock / Sign out</button>
+        </div>
+      </div>
+      <div id="hr-summary"></div>
+      <div id="hr-body"></div>
+    </div></div></section>
+
+    <!-- ================= CACHE LAB ================= -->
+    <section id="v-cache" class="view"><div class="page"><div class="wrap">
+      <h2>Cache Lab</h2>
+      <p class="lede">A semantic cache that only checks "do these questions sound alike?" will happily hand a Grade A answer to a Grade C employee. Type two questions and see what a naive cache does compared with PolicyPaisa's guarded cache, which also requires the same grade, city type, amount and policy version.</p>
+      <div class="panel">
+        <div class="row" style="margin-bottom:10px"><span class="muted">Try:</span><span id="presets" class="row"></span></div>
+        <div class="row2">
+          <div class="field"><label for="ca">Question A (already answered and cached)</label><input id="ca" value="What is the cab limit for grade B in a metro city?"></div>
+          <div class="field"><label for="cb">Question B (arrives later)</label><input id="cb" value="What is the cab limit for grade A in a metro city?"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="cva">Policy version for A</label><select id="cva"></select></div>
+          <div class="field"><label for="cvb">Policy version for B</label><select id="cvb"></select></div>
+        </div>
+        <div class="field"><label for="cth">Similarity threshold: <b id="cthv"></b></label><input id="cth" type="range" min="0.3" max="0.99" step="0.01"></div>
+        <button class="btn primary" id="cgo">Compare</button>
+      </div>
+      <div id="cout"></div>
+    </div></div></section>
+
+    <!-- ================= ANALYTICS ================= -->
+    <section id="v-analytics" class="view"><div class="page"><div class="wrap">
+      <div class="row" style="justify-content:space-between;align-items:flex-end">
+        <div><h2>Analytics</h2><p class="lede" style="margin-bottom:12px">What each optimisation saves and what it costs in accuracy, measured on the evaluation conversations.</p></div>
+        <div class="seg" role="group" aria-label="Dataset"><button data-split="test" aria-pressed="true">Test set</button><button data-split="dev" aria-pressed="false">Dev set</button></div>
+      </div>
+      <div id="aout"></div>
+    </div></div></section>
+
+    <!-- ================= POLICY ================= -->
+    <section id="v-policy" class="view"><div class="page"><div class="wrap">
+      <h2>Policy library</h2>
+      <p class="lede">The documents the assistant answers from. Every answer links back to a numbered clause here.</p>
+      <div class="row" style="margin-bottom:14px">
+        <div class="seg" id="pver" role="group" aria-label="Version"></div>
+        <label class="sr" for="psearch">Search the policy</label>
+        <input id="psearch" class="sel" style="flex:1;min-width:200px;padding:8px 12px" placeholder="Search clauses (e.g. receipt, hotel, 30 days)…">
+      </div>
+      <div id="pchanges"></div>
+      <div class="panel" id="pclauses"></div>
+    </div></div></section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section id="v-settings" class="view"><div class="page"><div class="wrap">
+      <div class="row" style="justify-content:space-between;align-items:flex-end">
+        <div><h2>Settings <span class="chip">Admin only</span></h2>
+        <p class="lede" style="margin-bottom:12px">Choose the model that writes answers. Your API key stays in this server's memory while it runs. It is never sent back to the browser or saved to a file.</p></div>
+        <button class="btn small" id="admin-logout" style="display:none">Lock / Sign out</button>
+      </div>
+      <div id="settings-lock"></div>
+      <div class="grid g2" id="settings-panel" style="display:none">
+        <div class="panel">
+          <h3>Language model</h3>
+          <div class="field"><label for="sprov">Provider</label><select id="sprov"></select></div>
+          <div class="field"><label for="surl">Base URL</label><input id="surl" placeholder="https://…/v1" spellcheck="false"></div>
+          <div class="field"><label for="skey">API key</label><input id="skey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste key"><small class="muted" id="skeynote"></small></div>
+          <div class="row2">
+            <div class="field"><label for="ssmall">Small model (simple questions)</label><input id="ssmall" list="mlist" spellcheck="false"></div>
+            <div class="field"><label for="slarge">Large model (complex questions)</label><input id="slarge" list="mlist" spellcheck="false"></div>
+          </div>
+          <datalist id="mlist"></datalist>
+          <div class="row2">
+            <div class="field"><label>Small price, $ per 1M tokens (in / out)</label><div class="row2"><input id="spsi" type="number" step="any" min="0"><input id="spso" type="number" step="any" min="0"></div></div>
+            <div class="field"><label>Large price, $ per 1M tokens (in / out)</label><div class="row2"><input id="splai" type="number" step="any" min="0"><input id="splao" type="number" step="any" min="0"></div></div>
+          </div>
+          <div class="field"><label for="sinrrate">Display currency rate (₹ per 1 USD)</label><input id="sinrrate" type="number" step="0.1" min="1" value="85"></div>
+          <p class="muted" style="font-size:12.5px;margin:0 0 12px">Prices are placeholders. Enter your provider's current prices so the cost numbers are real.</p>
+          <div class="row"><button class="btn primary" id="ssave">Save</button><button class="btn" id="slist">List models</button><button class="btn" id="stest">Test connection</button></div>
+          <div class="testres" id="testres"></div>
+        </div>
+        <div class="panel">
+          <h3>Embeddings (search)</h3>
+          <div id="embinfo"></div>
+          <h3 style="margin-top:18px">Mode</h3>
+          <p id="modeinfo" class="muted" style="margin:0"></p>
+        </div>
+      </div>
+    </div></div></section>
+  </main>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

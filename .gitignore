@@ -1,0 +1,9 @@
+.env
+.embedding_cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+feedback.jsonl
+data/hr_state.json
+data/receipts/
+.streamlit/secrets.toml

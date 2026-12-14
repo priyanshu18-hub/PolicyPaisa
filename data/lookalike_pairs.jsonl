@@ -1,0 +1,16 @@
+{"a": "What is the meal limit for Grade A?", "b": "Grade A: how much can I claim for meal?", "reuse": true, "why": "same facts, different wording"}
+{"a": "What is the meal limit for Grade A?", "b": "What is the meal limit for Grade B?", "reuse": false, "why": "grade differs"}
+{"a": "What is the cab limit for Grade B in Bengaluru? I spent ₹1,100.", "b": "What is the cab limit for Grade B in Mumbai? I spent ₹1,100.", "reuse": true, "why": "same facts, different wording"}
+{"a": "What is the cab limit for Grade B in Bengaluru? I spent ₹1,100.", "b": "What is the cab limit for Grade C in Bengaluru? I spent ₹1,100.", "reuse": false, "why": "grade differs"}
+{"a": "What is the cab limit for Grade B in Bengaluru? I spent ₹1,100.", "b": "What is the cab limit for Grade B in Mysuru? I spent ₹1,100.", "reuse": false, "why": "city type differs"}
+{"a": "What is the cab limit for Grade B in Bengaluru? I spent ₹1,100.", "b": "What is the cab limit for Grade B in Bengaluru? I spent ₹1,500.", "reuse": false, "why": "amount differs"}
+{"a": "What is the hotel limit for Grade C in Mysuru? I spent ₹3,200.", "b": "What is the hotel limit for Grade C in Nagpur? I spent ₹3,200.", "reuse": true, "why": "same facts, different wording"}
+{"a": "What is the hotel limit for Grade C in Mysuru? I spent ₹3,200.", "b": "What is the hotel limit for Grade B in Mysuru? I spent ₹3,200.", "reuse": false, "why": "grade differs"}
+{"a": "What is the hotel limit for Grade C in Mysuru? I spent ₹3,200.", "b": "What is the hotel limit for Grade C in Bengaluru? I spent ₹3,200.", "reuse": false, "why": "city type differs"}
+{"a": "What is the hotel limit for Grade C in Mysuru? I spent ₹3,200.", "b": "What is the hotel limit for Grade C in Mysuru? I spent ₹3,600.", "reuse": false, "why": "amount differs"}
+{"a": "What is the mobile limit for Grade B? I spent ₹1,200.", "b": "Grade B: how much can I claim for mobile? I spent ₹1,200.", "reuse": true, "why": "same facts, different wording"}
+{"a": "What is the mobile limit for Grade B? I spent ₹1,200.", "b": "What is the mobile limit for Grade C? I spent ₹1,200.", "reuse": false, "why": "grade differs"}
+{"a": "What is the mobile limit for Grade B? I spent ₹1,200.", "b": "What is the mobile limit for Grade B? I spent ₹1,600.", "reuse": false, "why": "amount differs"}
+{"a": "What is the meal limit for Grade A?", "b": "What is the hotel limit for Grade A in Mumbai?", "reuse": false, "why": "topic differs"}
+{"a": "What is the meal limit for Grade A?", "b": "What is the meal limit for Grade A?", "reuse": false, "versions": ["v1", "v2"], "why": "policy version differs"}
+{"a": "What is the meal limit for Grade A?", "b": "What is the meal limit for Grade A?", "reuse": true, "versions": ["v2", "v2"], "why": "identical question, same version"}

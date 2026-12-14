@@ -1,0 +1,6 @@
+streamlit>=1.35
+altair>=5.0
+pandas>=2.2
+numpy>=1.26
+pypdf>=4.0
+sentence-transformers>=2.7

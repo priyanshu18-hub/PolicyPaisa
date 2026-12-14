@@ -1,0 +1,3 @@
+config,var_cost_per_conv,saving_var_pct,total_cost_per_conv,saving_total_pct,answer_acc,acc_delta_pts,conv_success,cache_hits,llm_calls
+baseline,0.0034700840000000004,0.0,0.008883584,0.0,0.4117647058823529,0.0,0.0,0,37
+full,0.0005907700000000003,82.97534007822289,0.006004269999999999,32.411625758252534,1.0,58.82352941176471,1.0,5,12
