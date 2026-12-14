@@ -552,13 +552,18 @@ elif page == "Claim Calculator":
                     for f in (receipt_files or [])
                 ]
                 try:
-                    rec = hr_store.submit_claim(
+                    rec, hr_mail, emp_mail = hr_store.submit_claim_with_mail(
                         emp_name, grade, city_type, summary, tot_claimed, tot_eligible, tot_excess,
                         emp_note, version, employee_email=emp_email, receipts=receipts_payload,
                     )
                     rc_count = len(rec.get("receipts") or [])
                     suffix = f" with {rc_count} receipt(s)" if rc_count else ""
                     st.success(f"Submitted {rec['id']} to HR Portal{suffix}!")
+                    for m in (hr_mail, emp_mail):
+                        if m and m.get("status") == "failed":
+                            st.warning(f"Email failed ({', '.join(m.get('to') or [])}): {m.get('reason')}")
+                        elif m and m.get("status") == "not_sent":
+                            st.info(f"Email queued in Outbox ({', '.join(m.get('to') or [])}): {m.get('reason')}")
                 except ValueError as exc:
                     st.error(str(exc))
 
@@ -793,22 +798,29 @@ elif page == "HR Portal":
         with tab_mail:
             ec1, ec2 = st.columns(2)
             with ec1:
-                st.markdown("#### SMTP Email Settings")
+                st.markdown("#### Email Delivery Settings")
+                st.caption(f"Active transport: `{notifier.active_transport()}` (use HTTPS Webhook / Brevo / Resend on cloud hosts that block SMTP).")
                 with st.form("st_smtp_form"):
+                    s_webhook = st.text_input("HTTPS Webhook URL (e.g. Google Apps Script /exec)", value=config.EMAIL_WEBHOOK_URL)
+                    s_brevo = st.text_input("Brevo API Key (HTTPS)", type="password")
+                    s_resend = st.text_input("Resend API Key (HTTPS)", type="password")
                     s_host = st.text_input("SMTP Host", value=config.SMTP_HOST, placeholder="smtp.gmail.com")
                     s_port = st.number_input("SMTP Port", min_value=1, value=int(config.SMTP_PORT))
                     s_user = st.text_input("SMTP Username", value=config.SMTP_USER)
                     s_pass = st.text_input("SMTP Password / App Password", type="password")
                     s_from = st.text_input("From Address", value=config.SMTP_FROM)
-                    s_not = st.text_input("Policy Change Notify Emails", value=config.HR_NOTIFY_EMAILS)
+                    s_not = st.text_input("HR & Policy Notify Emails", value=config.HR_NOTIFY_EMAILS)
                     s_test = st.text_input("Send Test Email To (optional)")
                     if st.form_submit_button("Save Email Settings", type="primary"):
-                        config.apply_email_settings(s_host, s_port, s_user, s_pass, s_from, s_not)
+                        config.apply_email_settings(
+                            s_host, s_port, s_user, s_pass, s_from, s_not,
+                            webhook_url=s_webhook, brevo_api_key=s_brevo, resend_api_key=s_resend,
+                        )
                         if s_test.strip():
-                            tr = notifier.send_email([s_test.strip()], "[PolicyPaisa] SMTP Test", "SMTP notifications are active.")
+                            tr = notifier.send_email([s_test.strip()], "[PolicyPaisa] Email Test", "Email notifications are active.")
                             st.info(f"Test status: {tr['status']} ({tr['reason']})")
                         else:
-                            st.success("Email settings saved in server memory.")
+                            st.success("Email settings saved.")
             with ec2:
                 st.markdown(f"#### Notification Outbox ({len(outbox)})")
                 if not outbox:

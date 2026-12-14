@@ -746,7 +746,16 @@ function openClaimModal(def = {}) {
         });
       }
       m.remove();
-      toast(`Submitted ${res.claim.id} to HR${staged.length ? ` (${staged.length} receipt${staged.length > 1 ? "s" : ""} attached)` : ""}`);
+      const baseMsg = `Submitted ${res.claim.id} to HR${staged.length ? ` (${staged.length} receipt${staged.length > 1 ? "s" : ""} attached)` : ""}`;
+      const mails = [res.mail, res.employee_mail].filter(Boolean);
+      const sentTo = mails.filter(x => x.status === "sent").flatMap(x => x.to || []);
+      const failed = mails.find(x => x.status === "failed");
+      const notSent = mails.find(x => x.status === "not_sent");
+      if (failed && sentTo.length) toast(`${baseMsg} · Sent to ${sentTo.join(", ")}, failed for ${(failed.to || []).join(", ")}: ${failed.reason}`, 5500);
+      else if (failed) toast(`${baseMsg} · Email failed: ${failed.reason}`, 5500);
+      else if (sentTo.length) toast(`${baseMsg} · Email sent to ${sentTo.join(", ")}`, 4000);
+      else if (notSent) toast(`${baseMsg} · Saved to Outbox (email not configured)`, 4500);
+      else toast(baseMsg);
       if (S.hrToken) { loadHR(); tab("hr"); }
     } catch (e) {
       toast(e.message, 4000);
@@ -1275,24 +1284,39 @@ function renderHR() {
     const outbox = d.outbox || [];
     const mailBadge = st => ({
       sent: `<span class="chip teal">Sent</span>`,
-      not_sent: `<span class="chip amber">Outbox (no SMTP)</span>`,
+      not_sent: `<span class="chip amber">Outbox (not configured)</span>`,
       failed: `<span class="chip red">Failed</span>`,
       skipped: `<span class="chip">Skipped</span>`,
     }[st] || `<span class="chip">${esc(st)}</span>`);
+    const modeLabel = { webhook: "HTTPS Webhook", brevo: "Brevo HTTPS API", resend: "Resend HTTPS API", smtp: "SMTP" }[ec.mode] || "";
     $("#hr-body").innerHTML = `<div class="grid g2">
       <div class="panel">
-        <h3 style="margin-top:0">SMTP Email Settings</h3>
-        <p class="muted" style="font-size:13px;margin-top:0">Configure SMTP (e.g. Gmail <code>smtp.gmail.com:587</code> + App Password) to deliver real emails automatically on claim decisions and policy updates. ${ec.configured ? '<b style="color:var(--teal)">SMTP active.</b>' : "Currently logging to Outbox with 1-click Mail App links."}</p>
+        <h3 style="margin-top:0">Email Delivery Settings</h3>
+        <p class="muted" style="font-size:13px;margin-top:0">Use an <b>HTTPS email transport</b> (works on Render free tier where SMTP ports 25/465/587 are blocked) or standard SMTP locally. ${ec.configured ? `<b style="color:var(--teal)">Active: ${esc(modeLabel || "Configured")}.</b>` : "Currently logging to Outbox with 1-click Mail App links."}</p>
+        <div class="field"><label for="em-webhook">HTTPS Webhook URL (e.g. Google Apps Script /exec)</label><input id="em-webhook" value="${esc(ec.webhook_url || "")}" placeholder="https://script.google.com/macros/s/…/exec"></div>
         <div class="row2">
-          <div class="field"><label for="em-host">SMTP Host</label><input id="em-host" value="${esc(ec.host || "")}" placeholder="smtp.gmail.com"></div>
-          <div class="field"><label for="em-port">Port</label><input id="em-port" type="number" value="${ec.port || 587}"></div>
+          <div class="field"><label for="em-wsec">Webhook Secret (optional)</label><input id="em-wsec" type="password" placeholder="${ec.webhook_secret_set ? "Saved (leave blank to keep)" : "Optional secret"}"></div>
+          <div class="field"><label for="em-brevo">Brevo API Key (HTTPS)</label><input id="em-brevo" type="password" placeholder="${ec.brevo_set ? "Saved (leave blank to keep)" : "xkeysib-…"}"></div>
+        </div>
+        <div class="field"><label for="em-resend">Resend API Key (HTTPS)</label><input id="em-resend" type="password" placeholder="${ec.resend_set ? "Saved (leave blank to keep)" : "re_…"}"></div>
+        <details style="margin:6px 0 12px;font-size:12.5px"><summary style="cursor:pointer;color:var(--teal);font-weight:600">Free Gmail HTTPS setup (Google Apps Script, 1 min)</summary>
+          <p class="muted" style="margin:6px 0">Create a project at <code>script.google.com</code>, deploy as <b>Web app</b> (Execute as: Me, Who has access: Anyone), and paste the <code>/exec</code> URL above (or in Render's <code>EMAIL_WEBHOOK_URL</code> env var):</p>
+          <pre style="background:var(--bg);padding:8px;border-radius:8px;overflow:auto;font-size:11.5px">function doPost(e){
+  var d=JSON.parse(e.postData.contents);
+  MailApp.sendEmail(d.to.join(","),d.subject,d.body);
+  return ContentService.createTextOutput('{"ok":true}');
+}</pre>
+        </details>
+        <div class="row2">
+          <div class="field"><label for="em-host">SMTP Host (local / paid hosts)</label><input id="em-host" value="${esc(ec.host || "")}" placeholder="smtp.gmail.com"></div>
+          <div class="field"><label for="em-port">Port</label><input id="em-port" type="number" value="${ec.port || 465}"></div>
         </div>
         <div class="row2">
           <div class="field"><label for="em-user">SMTP Username</label><input id="em-user" value="${esc(ec.user || "")}" placeholder="you@gmail.com"></div>
           <div class="field"><label for="em-pass">SMTP Password / App Password</label><input id="em-pass" type="password" placeholder="${ec.pass_set ? "Saved (leave blank to keep)" : "App password"}"></div>
         </div>
         <div class="field"><label for="em-from">From Address</label><input id="em-from" value="${esc(ec.sender || "")}" placeholder="hr@company.com"></div>
-        <div class="field"><label for="em-not">Policy Change Notify List (comma-separated)</label><input id="em-not" value="${esc(ec.notify_emails || "")}" placeholder="team@company.com, staff@company.com"></div>
+        <div class="field"><label for="em-not">HR &amp; Policy Notify List (comma-separated)</label><input id="em-not" value="${esc(ec.notify_emails || "")}" placeholder="hr@company.com, team@company.com"></div>
         <div class="field"><label for="em-test">Send Test Email To (optional)</label><input id="em-test" type="email" placeholder="your-email@example.com"></div>
         <button class="btn primary" id="em-save">Save Email Settings</button>
       </div>
@@ -1303,15 +1327,17 @@ function renderHR() {
           <div class="muted" style="font-size:12px">To: ${esc((m.to || []).join(", ") || "none")} · ${esc(m.ts || "")}</div>
           <div class="muted" style="font-size:12px">${esc(m.reason || "")}</div>
           <div class="row" style="margin-top:4px"><a class="btn small" href="${esc(m.mailto || "#")}">Open in Mail App</a></div>
-        </div>`).join("") : `<p class="muted">No notifications yet. Approve/reject a claim or publish Policy v3 to generate notifications.</p>`}
+        </div>`).join("") : `<p class="muted">No notifications yet. Submit or review a claim or publish Policy v3 to generate notifications.</p>`}
       </div>
     </div>`;
     $("#em-save").onclick = async () => {
       try {
         const res = await api("hr/email-settings", {
-          host: $("#em-host").value, port: +$("#em-port").value || 587,
+          host: $("#em-host").value, port: +$("#em-port").value || 465,
           user: $("#em-user").value, password: $("#em-pass").value,
           sender: $("#em-from").value, notify_emails: $("#em-not").value,
+          webhook_url: $("#em-webhook").value, webhook_secret: $("#em-wsec").value,
+          brevo_api_key: $("#em-brevo").value, resend_api_key: $("#em-resend").value,
           test_to: $("#em-test").value.trim() || null,
         });
         S.hrData = res.hr; renderHR();

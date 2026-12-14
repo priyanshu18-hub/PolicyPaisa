@@ -206,7 +206,8 @@ def _save_receipts_for_claim(claim_id: str, files, existing_count: int = 0):
     return saved
 
 
-def submit_claim(employee, grade, city_type, summary, claimed, eligible, excess=0, note="", version=None, employee_email="", receipts=None):
+def submit_claim_with_mail(employee, grade, city_type, summary, claimed, eligible, excess=0, note="", version=None, employee_email="", receipts=None):
+    """Submit a claim, send HR + employee emails, and return (claim, hr_mail, employee_mail)."""
     with _LOCK:
         data = _read()
         ver = version if version in POLICY else config.ACTIVE_VERSION
@@ -240,7 +241,15 @@ def submit_claim(employee, grade, city_type, summary, claimed, eligible, excess=
         emp_mail_rec = notifier.notify_claim_received_employee(rec)
         _push_outbox(data, emp_mail_rec)
         _write(data)
-        return rec
+        return rec, mail_rec, emp_mail_rec
+
+
+def submit_claim(employee, grade, city_type, summary, claimed, eligible, excess=0, note="", version=None, employee_email="", receipts=None):
+    rec, _, _ = submit_claim_with_mail(
+        employee, grade, city_type, summary, claimed, eligible, excess=excess,
+        note=note, version=version, employee_email=employee_email, receipts=receipts,
+    )
+    return rec
 
 
 def add_claim_receipts(claim_id, files, actor="Employee", reopen_if_needed=True):

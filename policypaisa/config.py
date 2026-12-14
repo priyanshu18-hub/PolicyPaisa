@@ -60,6 +60,11 @@ SMTP_USER = os.getenv("SMTP_USER", "")
 SMTP_PASS = os.getenv("SMTP_PASS", "")
 SMTP_FROM = os.getenv("SMTP_FROM", "")
 HR_NOTIFY_EMAILS = os.getenv("HR_NOTIFY_EMAILS", "d0378369@gmail.com")
+# HTTPS email transports (work on Render free tier / hosts that block outbound SMTP ports 25/465/587)
+EMAIL_WEBHOOK_URL = os.getenv("EMAIL_WEBHOOK_URL", "").strip()
+EMAIL_WEBHOOK_SECRET = os.getenv("EMAIL_WEBHOOK_SECRET", "").strip()
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
 
 
 def _persist_env(updates):
@@ -84,23 +89,44 @@ def _persist_env(updates):
     env_path.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
 
 
-def apply_email_settings(host=None, port=None, user=None, password=None, sender=None, notify_emails=None):
-    """Update SMTP notification settings in server memory and persist them to .env."""
+def apply_email_settings(
+    host=None,
+    port=None,
+    user=None,
+    password=None,
+    sender=None,
+    notify_emails=None,
+    webhook_url=None,
+    webhook_secret=None,
+    brevo_api_key=None,
+    resend_api_key=None,
+):
+    """Update email notification settings in server memory and persist them to .env."""
     global SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM, HR_NOTIFY_EMAILS
+    global EMAIL_WEBHOOK_URL, EMAIL_WEBHOOK_SECRET, BREVO_API_KEY, RESEND_API_KEY
     if host is not None: SMTP_HOST = host.strip()
     if port is not None and int(port) > 0: SMTP_PORT = int(port)
     if user is not None: SMTP_USER = user.strip()
     if password is not None and password != "": SMTP_PASS = password
     if sender is not None: SMTP_FROM = sender.strip()
     if notify_emails is not None: HR_NOTIFY_EMAILS = notify_emails.strip()
-    _persist_env({
+    if webhook_url is not None: EMAIL_WEBHOOK_URL = webhook_url.strip()
+    if webhook_secret is not None and webhook_secret != "": EMAIL_WEBHOOK_SECRET = webhook_secret.strip()
+    if brevo_api_key is not None and brevo_api_key != "": BREVO_API_KEY = brevo_api_key.strip()
+    if resend_api_key is not None and resend_api_key != "": RESEND_API_KEY = resend_api_key.strip()
+    updates = {
         "SMTP_HOST": SMTP_HOST,
         "SMTP_PORT": str(SMTP_PORT),
         "SMTP_USER": SMTP_USER,
         "SMTP_PASS": SMTP_PASS,
         "SMTP_FROM": SMTP_FROM,
         "HR_NOTIFY_EMAILS": HR_NOTIFY_EMAILS,
-    })
+        "EMAIL_WEBHOOK_URL": EMAIL_WEBHOOK_URL,
+    }
+    if EMAIL_WEBHOOK_SECRET: updates["EMAIL_WEBHOOK_SECRET"] = EMAIL_WEBHOOK_SECRET
+    if BREVO_API_KEY: updates["BREVO_API_KEY"] = BREVO_API_KEY
+    if RESEND_API_KEY: updates["RESEND_API_KEY"] = RESEND_API_KEY
+    _persist_env(updates)
 
 def apply_settings(provider=None, base_url=None, api_key=None, small=None, large=None, prices=None, usd_to_inr=None):
     """Change the LLM settings at runtime (used by the web UI). The key lives in this process's memory only."""

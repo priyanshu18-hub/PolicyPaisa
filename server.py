@@ -175,6 +175,10 @@ class EmailSettingsIn(BaseModel):
     password: Optional[str] = None
     sender: Optional[str] = None
     notify_emails: Optional[str] = None
+    webhook_url: Optional[str] = None
+    webhook_secret: Optional[str] = None
+    brevo_api_key: Optional[str] = None
+    resend_api_key: Optional[str] = None
     test_to: Optional[str] = None
 
 class FeedbackIn(BaseModel):
@@ -521,13 +525,19 @@ def _hr_payload():
         "v3_active": "v3" in POLICY,
         "active_version": config.ACTIVE_VERSION,
         "email_config": {
-            "configured": notifier.smtp_configured(),
+            "configured": notifier.email_configured(),
+            "smtp_configured": notifier.smtp_configured(),
+            "mode": notifier.active_transport(),
             "host": config.SMTP_HOST,
             "port": config.SMTP_PORT,
             "user": config.SMTP_USER,
             "pass_set": bool(config.SMTP_PASS),
             "sender": config.SMTP_FROM,
             "notify_emails": config.HR_NOTIFY_EMAILS,
+            "webhook_url": config.EMAIL_WEBHOOK_URL,
+            "webhook_secret_set": bool(config.EMAIL_WEBHOOK_SECRET),
+            "brevo_set": bool(config.BREVO_API_KEY),
+            "resend_set": bool(config.RESEND_API_KEY),
         },
     }
 
@@ -620,13 +630,13 @@ async def api_hr_submit(request: Request):
         except (ValueError, ValidationError) as e:
             raise HTTPException(422, str(e))
     try:
-        rec = hr_store.submit_claim(
+        rec, mail_rec, emp_mail_rec = hr_store.submit_claim_with_mail(
             c.employee, c.grade, c.city_type, c.summary, c.claimed, c.eligible, c.excess,
             c.note or "", c.version, employee_email=c.employee_email or "", receipts=receipts,
         )
     except ValueError as e:
         raise HTTPException(400, str(e))
-    return {"claim": rec}
+    return {"claim": rec, "mail": mail_rec, "employee_mail": emp_mail_rec}
 
 
 @app.post("/api/hr/claims/{claim_id}/receipts")
@@ -790,12 +800,16 @@ async def api_hr_upload_policy_pdf(
 
 @app.post("/api/hr/email-settings")
 def api_hr_email_settings(s: EmailSettingsIn, _user: str = Depends(require_hr)):
-    config.apply_email_settings(host=s.host, port=s.port, user=s.user, password=s.password,
-                                sender=s.sender, notify_emails=s.notify_emails)
+    config.apply_email_settings(
+        host=s.host, port=s.port, user=s.user, password=s.password,
+        sender=s.sender, notify_emails=s.notify_emails,
+        webhook_url=s.webhook_url, webhook_secret=s.webhook_secret,
+        brevo_api_key=s.brevo_api_key, resend_api_key=s.resend_api_key,
+    )
     test_res = None
     if s.test_to:
-        test_res = notifier.send_email([s.test_to], "[PolicyPaisa] SMTP Test Notification",
-                                       "SMTP email notifications are working in PolicyPaisa HR Portal.")
+        test_res = notifier.send_email([s.test_to], "[PolicyPaisa] Email Test Notification",
+                                       "Automated email notifications are working in PolicyPaisa HR Portal.")
     return {"ok": True, "test": test_res, "hr": _hr_payload()}
 
 @app.get("/")

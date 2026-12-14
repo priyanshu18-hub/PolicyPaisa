@@ -151,13 +151,15 @@ def test_api_submit_claim_with_receipts_and_hr_download(tmp_path):
              "ts": "2026-12-14 01:00", "to": ["emp@example.com"],
              "subject": "s", "body": "b", "status": "not_sent", "reason": "ok", "mailto": "",
          }):
-        # JSON submit still works without receipts
+        # JSON submit still works without receipts and returns mail statuses
         r_json = client.post("/api/hr/claims", json={
             "employee": "Json User", "grade": "B", "city_type": "metro",
             "summary": "Meals ₹500", "claimed": 500, "eligible": 500, "excess": 0,
         })
         assert r_json.status_code == 200
         assert r_json.json()["claim"]["receipts"] == []
+        assert r_json.json()["mail"]["status"] == "not_sent"
+        assert r_json.json()["employee_mail"]["status"] == "not_sent"
 
         # Multipart submit with required receipt
         r_mp = client.post(
@@ -198,3 +200,57 @@ def test_api_submit_claim_with_receipts_and_hr_download(tmp_path):
         assert up2.status_code == 200
         assert len(up2.json()["claim"]["receipts"]) == 2
         assert up2.json()["claim"]["status"] == "pending"
+
+
+class _FakeHttpResp:
+    def __init__(self, status=200, body='{"ok": true}'):
+        self.status = status
+        self._body = body.encode("utf-8")
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        return False
+
+
+def test_notifier_https_transports(monkeypatch):
+    from policypaisa import notifier
+
+    seen = []
+
+    def fake_urlopen(req, timeout=15):
+        seen.append((req.full_url, dict(req.header_items()), json.loads(req.data.decode("utf-8"))))
+        return _FakeHttpResp(200, '{"ok": true}')
+
+    monkeypatch.setattr(notifier.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(config, "SMTP_HOST", "")
+    monkeypatch.setattr(config, "SMTP_FROM", "hr@example.com")
+
+    # 1. HTTPS Webhook (e.g. Google Apps Script)
+    monkeypatch.setattr(config, "EMAIL_WEBHOOK_URL", "https://script.google.com/macros/s/abc/exec")
+    monkeypatch.setattr(config, "EMAIL_WEBHOOK_SECRET", "topsecret")
+    monkeypatch.setattr(config, "BREVO_API_KEY", "")
+    monkeypatch.setattr(config, "RESEND_API_KEY", "")
+    res = notifier.send_email(["emp@example.com"], "Test Subject", "Hello")
+    assert res["status"] == "sent"
+    assert "webhook" in res["reason"].lower()
+    assert seen[-1][0] == "https://script.google.com/macros/s/abc/exec"
+    assert seen[-1][2]["secret"] == "topsecret"
+
+    # 2. Brevo HTTPS API
+    monkeypatch.setattr(config, "EMAIL_WEBHOOK_URL", "")
+    monkeypatch.setattr(config, "BREVO_API_KEY", "xkeysib-test")
+    res = notifier.send_email(["emp@example.com"], "Brevo Subject", "Hello")
+    assert res["status"] == "sent"
+    assert seen[-1][0] == "https://api.brevo.com/v3/smtp/email"
+
+    # 3. Resend HTTPS API
+    monkeypatch.setattr(config, "BREVO_API_KEY", "")
+    monkeypatch.setattr(config, "RESEND_API_KEY", "re_test")
+    res = notifier.send_email(["emp@example.com"], "Resend Subject", "Hello")
+    assert res["status"] == "sent"
+    assert seen[-1][0] == "https://api.resend.com/emails"

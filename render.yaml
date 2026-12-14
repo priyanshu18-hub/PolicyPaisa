@@ -12,3 +12,15 @@ services:
         value: hash
       - key: GEMINI_API_KEY
         sync: false
+      - key: EMAIL_WEBHOOK_URL
+        sync: false
+      - key: EMAIL_WEBHOOK_SECRET
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: HR_NOTIFY_EMAILS
+        sync: false
