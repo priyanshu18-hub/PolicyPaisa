@@ -50,7 +50,7 @@ const S = { sid: Math.random().toString(36).slice(2) + Date.now().toString(36), 
 function setTheme(t) { document.documentElement.dataset.theme = t; store.set("pp-theme", t); }
 setTheme(store.get("pp-theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 const toggleTheme = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
-$("#themebtn").onclick = toggleTheme;
+if ($("#themebtn")) $("#themebtn").onclick = toggleTheme;
 if ($("#gate-theme")) $("#gate-theme").onclick = toggleTheme;
 
 function showGateView(which) {

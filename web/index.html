@@ -6,63 +6,107 @@
 <title>PolicyPaisa — reimbursement answers that cost paise</title>
 <meta name="description" content="Cost-efficient RAG assistant for employee reimbursement policy questions.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f2a33a'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='700' text-anchor='middle' font-family='sans-serif' fill='%233b2200'%3E₹%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/app.css?v=20261214b">
 </head>
 <body>
 <section id="gate" class="gate" aria-label="Welcome and Sign In">
   <header class="gate-nav">
-    <div class="brand"><span class="mark" aria-hidden="true">₹</span>PolicyPaisa</div>
-    <div class="spacer"></div>
-    <button class="btn small" id="gate-go-login-top">Employee Sign In</button>
-    <button class="btn primary small" id="gate-guest-top">Sign in as Guest (Judges)</button>
-    <button id="gate-theme" class="iconbtn" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+    <div class="gate-wrap gate-nav-inner">
+      <div class="brand"><span class="mark" aria-hidden="true">₹</span>PolicyPaisa</div>
+      <div class="gate-nav-actions">
+        <button type="button" id="gate-theme" class="iconbtn" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+        <button type="button" class="btn btn-outline small" id="gate-go-login-top">Employee Sign In</button>
+        <button type="button" class="btn primary small btn-glow" id="gate-guest-top">Sign in as Guest (Judges)</button>
+      </div>
+    </div>
   </header>
 
   <div id="gate-landing" class="gate-main">
-    <div class="gate-hero">
-      <div class="eyebrow"><span class="pulse-dot"></span>Guarded RAG · Cost-Aware HR Intelligence</div>
-      <h1>Reimbursement answers that cost <span class="hl-word">paise</span>, not rupees.</h1>
-      <p class="hero-sub">Instant policy Q&amp;A with deterministic rule verification, fact-guarded semantic caching, claim &amp; receipt submission, HR approval workflows, and live ₹ AI cost telemetry.</p>
-      <div class="row hero-cta">
-        <button class="btn primary btn-lg" id="gate-guest-hero">Sign in as Guest (For Judges) →</button>
-        <button class="btn btn-lg" id="gate-go-login">Employee Sign In</button>
+    <div class="gate-wrap">
+      <div class="gate-hero-grid">
+        <div class="gate-hero-copy gate-anim" style="--gd:0ms">
+          <div class="eyebrow"><span class="pulse-dot"></span>Guarded RAG · Cost-Aware HR Intelligence</div>
+          <h1>Reimbursement answers that cost <span class="hl-word">paise</span>, not rupees.</h1>
+          <p class="hero-sub">Instant policy Q&amp;A with deterministic rule verification, fact-guarded semantic caching, claim &amp; receipt submission, HR approval workflows, and live ₹ AI cost telemetry.</p>
+          <div class="row hero-cta">
+            <button type="button" class="btn primary btn-lg btn-glow" id="gate-guest-hero">Sign in as Guest (For Judges) →</button>
+            <button type="button" class="btn btn-lg btn-outline" id="gate-go-login">Employee Sign In</button>
+          </div>
+        </div>
+
+        <div class="gate-preview-card panel gate-anim" style="--gd:90ms" aria-label="Sample PolicyPaisa answer preview">
+          <div class="gate-preview-head">
+            <span class="gate-preview-title"><span class="pulse-dot teal"></span>Live Assistant Preview</span>
+            <span class="chip teal">Policy v2 · §3.1</span>
+          </div>
+          <div class="gate-chat-mock">
+            <div class="gate-q">“My cab ride in Mumbai was ₹1,450 for Grade B. Covered?”</div>
+            <div class="gate-a">
+              <div class="gate-a-badge">₹0 LLM rule check · Verified</div>
+              <p><b>₹900</b> is eligible under Grade B (Metro). <b>₹550</b> exceeds the per-trip cap. Attach your cab receipt before submitting (§3.1, §7.2).</p>
+              <div class="gate-meter"><i style="width:62%"></i></div>
+            </div>
+          </div>
+          <div class="gate-preview-metrics">
+            <div class="gate-pm"><b>83%</b><span>cost saved</span></div>
+            <div class="gate-pm"><b>0</b><span>wrong cache reuses</span></div>
+            <div class="gate-pm"><b>100%</b><span>rule accuracy</span></div>
+          </div>
+        </div>
       </div>
-      <div class="gate-cards">
-        <div class="panel">
-          <h3>⚖️ Zero-Hallucination Math</h3>
-          <p class="muted" style="margin:0;font-size:13.5px">Deterministic rules compute eligible payout vs excess and enforce §clause citations on every answer.</p>
-        </div>
-        <div class="panel">
-          <h3>🛡️ Fact-Guarded Cache</h3>
-          <p class="muted" style="margin:0;font-size:13.5px">Keys on topic, grade, city type, amount, and policy version — 0 wrong reuses on look-alike queries.</p>
-        </div>
-        <div class="panel">
-          <h3>🧾 Receipts &amp; HR Portal</h3>
-          <p class="muted" style="margin:0;font-size:13.5px">Estimate claims, upload required receipts, approve/reject in HR Portal, and reverse mistakes via PRs.</p>
-        </div>
+
+      <div class="gate-stats gate-anim" style="--gd:160ms">
+        <div class="gate-stat"><b>83%</b><span>Cost saved vs Basic 10-chunk RAG</span></div>
+        <div class="gate-stat"><b>0 / 16</b><span>Wrong cache reuses on look-alike traps</span></div>
+        <div class="gate-stat"><b>100%</b><span>Deterministic math &amp; §clause accuracy</span></div>
+        <div class="gate-stat"><b>₹0</b><span>Model spend for state &amp; clarifications</span></div>
+      </div>
+
+      <div class="gate-cards gate-anim" style="--gd:230ms">
+        <article class="panel gate-card">
+          <div class="gate-icon amber" aria-hidden="true">⚖️</div>
+          <h3>Zero-Hallucination Math</h3>
+          <p>Deterministic rules compute eligible payout vs excess in code and enforce verified §clause citations on every answer.</p>
+        </article>
+        <article class="panel gate-card">
+          <div class="gate-icon teal" aria-hidden="true">🛡️</div>
+          <h3>Fact-Guarded Cache</h3>
+          <p>Keys on topic, grade, city type, amount, and policy version — achieving 0 wrong reuses on look-alike employee queries.</p>
+        </article>
+        <article class="panel gate-card">
+          <div class="gate-icon amber" aria-hidden="true">🧾</div>
+          <h3>Receipts &amp; HR Portal</h3>
+          <p>Estimate claims in the calculator, upload required receipts, approve or request receipts in HR Portal, and reverse mistakes via PRs.</p>
+        </article>
       </div>
     </div>
   </div>
 
   <div id="gate-login" class="gate-main hide">
-    <div class="panel gate-login-card">
-      <button class="btn small" id="gate-back" style="margin-bottom:12px">← Back to overview</button>
-      <h2 style="font:700 26px var(--serif);margin:0 0 4px">Employee Sign In</h2>
-      <p class="muted" style="margin:0 0 14px;font-size:13.5px">Sign in with your employee credentials to pre-fill claim &amp; receipt submissions, or enter immediately as a guest judge.</p>
-      <div id="emp-login-err"></div>
-      <form id="emp-login-form">
-        <div class="field"><label for="emp-lu">Username or company email</label><input id="emp-lu" value="employee" autocomplete="username" required></div>
-        <div class="row2">
-          <div class="field"><label for="emp-lname">Your name (optional)</label><input id="emp-lname" placeholder="e.g. Priya Nair"></div>
-          <div class="field"><label for="emp-lemail">Email for alerts (optional)</label><input id="emp-lemail" type="email" placeholder="priya@company.com"></div>
-        </div>
-        <div class="field"><label for="emp-lp">Password</label><input id="emp-lp" type="password" autocomplete="current-password" placeholder="Default: policypaisa-emp" required></div>
-        <button class="btn primary" type="submit" style="width:100%;justify-content:center">Sign In as Employee</button>
-      </form>
-      <div class="gate-divider"><span>For Judges &amp; Reviewers</span></div>
-      <button class="btn" id="gate-guest-login" style="width:100%;justify-content:center;border-color:var(--teal);color:var(--teal)">Sign in as Guest (No Password Required) →</button>
+    <div class="gate-wrap gate-login-wrap">
+      <div class="panel gate-login-card gate-anim" style="--gd:0ms">
+        <button type="button" class="btn small" id="gate-back" style="margin-bottom:14px">← Back to overview</button>
+        <h2 style="font:700 26px var(--serif);margin:0 0 4px">Employee Sign In</h2>
+        <p class="muted" style="margin:0 0 14px;font-size:13.5px">Sign in with your employee credentials to pre-fill claim &amp; receipt submissions, or enter immediately as a guest judge.</p>
+        <div id="emp-login-err"></div>
+        <form id="emp-login-form">
+          <div class="field"><label for="emp-lu">Username or company email</label><input id="emp-lu" value="employee" autocomplete="username" required></div>
+          <div class="row2">
+            <div class="field"><label for="emp-lname">Your name (optional)</label><input id="emp-lname" placeholder="e.g. Priya Nair"></div>
+            <div class="field"><label for="emp-lemail">Email for alerts (optional)</label><input id="emp-lemail" type="email" placeholder="priya@company.com"></div>
+          </div>
+          <div class="field"><label for="emp-lp">Password</label><input id="emp-lp" type="password" autocomplete="current-password" placeholder="Default: policypaisa-emp" required></div>
+          <button class="btn primary" type="submit" style="width:100%;justify-content:center">Sign In as Employee</button>
+        </form>
+        <div class="gate-divider"><span>For Judges &amp; Reviewers</span></div>
+        <button type="button" class="btn btn-glow-teal" id="gate-guest-login" style="width:100%;justify-content:center">Sign in as Guest (No Password Required) →</button>
+      </div>
     </div>
   </div>
+
+  <footer class="gate-footer">
+    <div class="gate-wrap">Team TraceForge · CODERED'26</div>
+  </footer>
 </section>
 
 <div class="app hide">
@@ -510,6 +554,6 @@
   </main>
 </div>
 <div id="toasts" role="status" aria-live="polite"></div>
-<script src="/static/app.js"></script>
+<script src="/static/app.js?v=20261214b"></script>
 </body>
 </html>
