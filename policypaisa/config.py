@@ -36,8 +36,8 @@ _RAW_PROVIDER = os.getenv("LLM_PROVIDER", "").strip()
 LLM_PROVIDER = _RAW_PROVIDER or ("gemini" if _GEMINI_API_KEY else "mock")   # "mock" (offline) or a key of PROVIDERS
 LLM_BASE_URL = os.getenv("LLM_BASE_URL") or PROVIDERS.get(LLM_PROVIDER, PROVIDERS["openai"])["base_url"]
 LLM_API_KEY = os.getenv("LLM_API_KEY", "").strip() or _GEMINI_API_KEY       # keep out of git; read only on server
-SMALL_MODEL = os.getenv("SMALL_MODEL") or ("gemini-2.5-flash" if LLM_PROVIDER == "gemini" else "small-model-name")
-LARGE_MODEL = os.getenv("LARGE_MODEL") or ("gemini-2.5-flash" if LLM_PROVIDER == "gemini" else "large-model-name")
+SMALL_MODEL = os.getenv("SMALL_MODEL") or ("gemini-3.5-flash-lite" if LLM_PROVIDER == "gemini" else "small-model-name")
+LARGE_MODEL = os.getenv("LARGE_MODEL") or ("gemini-3.5-flash-lite" if LLM_PROVIDER == "gemini" else "large-model-name")
 MAX_RETRIES = 3                                       # bounded retries for HTTP 429/5xx and network errors
 BACKOFF_SECONDS = 1.0
 REQUEST_TIMEOUT = float(os.getenv("LLM_TIMEOUT", 60))
